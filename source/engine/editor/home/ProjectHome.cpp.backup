@@ -1,0 +1,326 @@
+// Copyright Neofilisoft. All Rights Reserved.
+#include "editor/home/ProjectHome.h"
+#include "editor/core/EditorContext.h"
+#include "core/logging/Logger.h"
+#include <imgui.h>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
+
+namespace fs = std::filesystem;
+
+namespace lacrima::editor
+{
+    void ProjectHome::Init()
+    {
+        if (m_isLoaded) return;
+        LoadRecentProjects();
+        m_isLoaded = true;
+    }
+
+    void ProjectHome::LoadRecentProjects()
+    {
+        m_recentProjects.clear();
+        
+        fs::path settingsPath = fs::current_path() / "editor_settings.json";
+        if (fs::exists(settingsPath))
+        {
+            try
+            {
+                std::ifstream f(settingsPath);
+                json data = json::parse(f);
+                
+                if (data.contains("recent_projects"))
+                {
+                    for (const auto& item : data["recent_projects"])
+                    {
+                        m_recentProjects.push_back({
+                            item["name"].get<std::string>(),
+                            item["path"].get<std::string>(),
+                            item["lastOpened"].get<std::string>()
+                        });
+                    }
+                }
+            }
+            catch (const std::exception& e)
+            {
+                LACRIMA_LOG_ERROR(lacrima::LogCategory::Core, "Failed to load editor_settings.json: %s", e.what());
+            }
+        }
+    }
+
+    void ProjectHome::SaveRecentProjects()
+    {
+        json data;
+        data["recent_projects"] = json::array();
+        
+        for (const auto& proj : m_recentProjects)
+        {
+            data["recent_projects"].push_back({
+                {"name", proj.name},
+                {"path", proj.path},
+                {"lastOpened", proj.lastOpened}
+            });
+        }
+        
+        try
+        {
+            fs::path settingsPath = fs::current_path() / "editor_settings.json";
+            std::ofstream f(settingsPath);
+            f << data.dump(4);
+        }
+        catch (const std::exception& e)
+        {
+            LACRIMA_LOG_ERROR(lacrima::LogCategory::Core, "Failed to save editor_settings.json: %s", e.what());
+        }
+    }
+
+    void ProjectHome::AddProject(const std::string& path, const std::string& name)
+    {
+        // Add to list and save
+        m_recentProjects.push_back({name, path, "Just now"});
+        SaveRecentProjects();
+    }
+
+    void ProjectHome::RemoveProject(size_t index)
+    {
+        if (index < m_recentProjects.size())
+        {
+            m_recentProjects.erase(m_recentProjects.begin() + index);
+            SaveRecentProjects();
+        }
+    }
+
+    void ProjectHome::RenameProject(size_t index, const std::string& newName)
+    {
+        if (index < m_recentProjects.size())
+        {
+            auto& proj = m_recentProjects[index];
+            std::string oldPathStr = proj.path;
+            fs::path oldPath = fs::path(oldPathStr);
+            fs::path newPath = oldPath.parent_path() / newName;
+
+            // Rename directory if it exists and hasn't just changed case
+            if (fs::exists(oldPath) && oldPath != newPath)
+            {
+                bool dirRenamed = false;
+                try
+                {
+                    fs::rename(oldPath, newPath);
+                    dirRenamed = true;
+                    
+                    // Rename the .dtproj file inside
+                    fs::path oldProjFile = newPath / (proj.name + ".dtproj");
+                    fs::path newProjFile = newPath / (newName + ".dtproj");
+                    if (fs::exists(oldProjFile))
+                    {
+                        fs::rename(oldProjFile, newProjFile);
+                        // Also update the JSON inside
+                        std::ifstream in(newProjFile);
+                        if (in.is_open()) {
+                            json projData = json::parse(in);
+                            in.close();
+                            projData["name"] = newName;
+                            std::ofstream out(newProjFile);
+                            out << projData.dump(4) << "\n";
+                        }
+                    }
+                    
+                    // Only update the path string if everything succeeded
+                    proj.path = newPath.string();
+                    proj.name = newName;
+                }
+                catch (const std::exception& e)
+                {
+                    LACRIMA_LOG_ERROR(lacrima::LogCategory::Core, "Failed to rename workspace: %s", e.what());
+                    
+                    // Rollback if directory was renamed but file operations failed
+                    if (dirRenamed)
+                    {
+                        try { fs::rename(newPath, oldPath); }
+                        catch (...) { LACRIMA_LOG_ERROR(lacrima::LogCategory::Core, "CRITICAL: Rollback failed for workspace rename!"); }
+                    }
+                    return; // Abort saving changes
+                }
+            }
+            else
+            {
+                proj.name = newName;
+            }
+            
+            SaveRecentProjects();
+        }
+    }
+
+    void ProjectHome::CreateNewProject(const std::string& directory, const std::string& name)
+    {
+        fs::path projPath = fs::path(directory) / name;
+        if (!fs::exists(projPath))
+        {
+            fs::create_directories(projPath);
+            fs::create_directories(projPath / "assets");
+            fs::create_directories(projPath / "source");
+            fs::create_directories(projPath / "scenes");
+            
+            // Create a simple project file using json
+            json projData;
+            projData["name"] = name;
+            projData["version"] = "1.0";
+            
+            std::ofstream out(projPath / (name + ".dtproj"));
+            out << projData.dump(4) << "\n";
+        }
+        
+        AddProject(projPath.string(), name);
+    }
+
+    bool ProjectHome::Construct(EditorContext& ctx)
+    {
+        bool projectSelected = false;
+
+        // Draw a fullscreen window
+        ImGuiViewport* viewport = ImGui::GetMainViewport();
+        ImGui::SetNextWindowPos(viewport->Pos);
+        ImGui::SetNextWindowSize(viewport->Size);
+
+        ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus;
+
+        if (ImGui::Begin("Project Home", nullptr, flags))
+        {
+            ImGui::TextDisabled("DT Engine Home v1.0");
+            ImGui::Separator();
+
+            ImGui::Columns(2, "HubColumns", false);
+            ImGui::SetColumnWidth(0, 250.0f);
+
+            // Left Panel (Buttons)
+            if (ImGui::Button("New Project", ImVec2(-1, 40)))
+            {
+                m_showNewProjectModal = true;
+                // Set some defaults
+                strcpy(m_newProjectName, "MyGame");
+                strcpy(m_newProjectPath, "C:/Users/BEST/Documents/DTProjects");
+            }
+            if (ImGui::Button("Open Project", ImVec2(-1, 40)))
+            {
+                // In real implementation, open OS File Dialog here
+                LACRIMA_LOG_INFO(lacrima::LogCategory::Core, "Open Project clicked (Placeholder)");
+            }
+
+            ImGui::NextColumn();
+
+            // Right Panel (Recent Projects)
+            ImGui::Text("Recent Projects");
+            ImGui::Separator();
+            
+            if (m_recentProjects.empty())
+            {
+                ImGui::TextDisabled("No recent projects found.");
+            }
+            else
+            {
+                for (size_t i = 0; i < m_recentProjects.size(); ++i)
+                {
+                    const auto& proj = m_recentProjects[i];
+                    ImGui::PushID(static_cast<int>(i));
+                    
+                    if (ImGui::Selectable(proj.name.c_str(), false, ImGuiSelectableFlags_AllowDoubleClick, ImVec2(-1, 50)))
+                    {
+                        if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                        {
+                            projectSelected = true;
+                            // Tell the context to load this project
+                            LACRIMA_LOG_INFO(lacrima::LogCategory::Core, "Loading project: %s", proj.path.c_str());
+                        }
+                    }
+                    
+                    if (ImGui::BeginPopupContextItem("ProjectContextMenu"))
+                    {
+                        if (ImGui::MenuItem("Remove from list"))
+                        {
+                            RemoveProject(i);
+                        }
+                        if (ImGui::MenuItem("Rename"))
+                        {
+                            m_renameTargetIndex = i;
+                            strcpy(m_renameProjectName, proj.name.c_str());
+                            m_showRenameModal = true;
+                        }
+                        if (ImGui::MenuItem("Show in Explorer"))
+                        {
+                            // Placeholder
+                        }
+                        ImGui::EndPopup();
+                    }
+                    
+                    ImGui::TextDisabled("%s", proj.path.c_str());
+                    ImGui::PopID();
+                    ImGui::Separator();
+                }
+            }
+            
+            ImGui::Columns(1);
+        }
+        ImGui::End();
+
+        // Modals
+        if (m_showNewProjectModal)
+        {
+            ImGui::OpenPopup("Create New Project");
+            m_showNewProjectModal = false;
+        }
+
+        if (ImGui::BeginPopupModal("Create New Project", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+        {
+            ImGui::InputText("Project Name", m_newProjectName, sizeof(m_newProjectName));
+            ImGui::InputText("Location", m_newProjectPath, sizeof(m_newProjectPath));
+            
+            if (ImGui::Button("Create", ImVec2(120, 0)))
+            {
+                CreateNewProject(m_newProjectPath, m_newProjectName);
+                ImGui::CloseCurrentPopup();
+                projectSelected = true;
+            }
+            ImGui::SetItemDefaultFocus();
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120, 0)))
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
+
+        if (m_showRenameModal)
+        {
+            ImGui::OpenPopup("Rename");
+            m_showRenameModal = false;
+        }
+
+        if (ImGui::BeginPopupModal("Rename", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+        {
+            ImGui::InputText("New Name", m_renameProjectName, sizeof(m_renameProjectName));
+            
+            if (ImGui::Button("Rename", ImVec2(120, 0)))
+            {
+                RenameProject(m_renameTargetIndex, m_renameProjectName);
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SetItemDefaultFocus();
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120, 0)))
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
+
+        return projectSelected;
+    }
+}
+
+
+
+
