@@ -2,14 +2,14 @@
 #include "editor/scene/PropertyInspector.h"
 #include "editor/core/EditorContext.h"
 #include "editor/core/EditorEntityUtils.h"
-#include "simulation/world/SimulationWorld.h"
-#include "simulation/spatial/NameComponent.h"
-#include "simulation/spatial/TransformComponent.h"
-#include "simulation/animation/VisualComponent.h"
-#include "simulation/sprite/Sprite2DComponent.h"
-#include "simulation/spatial/SpringArmComponent.h"
-#include "simulation/navigation/NavAgentComponent.h"
-#include "simulation/spatial/LODComponent.h"
+#include "world/world/SimulationWorld.h"
+#include "world/spatial/NameComponent.h"
+#include "world/spatial/TransformComponent.h"
+#include "world/animation/VisualComponent.h"
+#include "world/sprite/Sprite2DComponent.h"
+#include "world/spatial/SpringArmComponent.h"
+#include "world/navigation/NavAgentComponent.h"
+#include "world/spatial/LODComponent.h"
 
 #include <imgui.h>
 #include <algorithm>
@@ -39,6 +39,16 @@ namespace lacrima::editor
             return;
         }
 
+        if (ctx.IsInPIE())
+        {
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.24f, 0.17f, 0.10f, 0.85f));
+            ImGui::BeginChild("##PieWarn", ImVec2(0.0f, 36.0f), true);
+            ImGui::TextColored(ImVec4(1.0f, 0.60f, 0.24f, 1.0f),
+                               "PIE instance. Changes are discarded on Stop.");
+            ImGui::EndChild();
+            ImGui::PopStyleColor();
+        }
+
         DrawEntityHeader(ctx);
         ImGui::Separator();
 
@@ -66,7 +76,7 @@ namespace lacrima::editor
         std::string currentName = GetEntityDisplayName(*world, sel);
         std::strncpy(nameBuf, currentName.c_str(), sizeof(nameBuf) - 1);
 
-        ImGui::SetNextItemWidth(-120.0f);
+        ImGui::SetNextItemWidth(-145.0f);
         if (ImGui::InputText("##EntityName", nameBuf, sizeof(nameBuf)))
         {
             sim::NameComponent* nc = world->Names().Get(sel);
@@ -75,8 +85,14 @@ namespace lacrima::editor
             nc->SetName(nameBuf);
             ctx.SetSceneDirty(true);
         }
+        if (auto* tr = world->GetTransform(sel))
+        {
+            ImGui::SameLine();
+            if (ImGui::Checkbox("Active", &tr->visible))
+                ctx.SetSceneDirty(true);
+        }
         ImGui::SameLine();
-        ImGui::TextDisabled("ID %u (g%u)", sel.index, sel.generation);
+        ImGui::TextDisabled("#%u", sel.index);
     }
 
     void PropertyInspector::DrawTransformSection(EditorContext& ctx)

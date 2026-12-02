@@ -311,7 +311,8 @@ namespace lacrima
             globals.viewProjectionMatrix = globals.projectionMatrix * globals.viewMatrix;
             globals.cameraPosition = Vec4(m_camera.GetPosition(), 1.0f);
         }
-        globals.lightDirection = Vec4(-0.35f, -1.0f, -0.25f, 0.0f);
+        const float sunRad = m_sunAngleDegrees * (3.14159265f / 180.0f);
+        globals.lightDirection = Vec4(-std::cos(sunRad) * 0.7f, -0.9f, -std::sin(sunRad) * 0.7f, 0.0f);
         globals.lightColor = Vec4(1.0f, 0.92f, 0.78f, 1.35f);
         globals.ambientColor = Vec4(0.16f, 0.18f, 0.24f, 1.0f);
         m_globalUBO.CopyData(m_context, &globals, sizeof(globals));

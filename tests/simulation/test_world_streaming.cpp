@@ -1,7 +1,7 @@
 // Copyright Neofilisoft. All Rights Reserved.
 #include "TestFramework.h"
-#include "simulation/world/SimulationWorld.h"
-#include "simulation/world/WorldStreamer.h"
+#include "world/world/SimulationWorld.h"
+#include "world/world/WorldStreamer.h"
 #include "core/math/Frustum.h"
 #include "core/jobs/JobSystem.h"
 

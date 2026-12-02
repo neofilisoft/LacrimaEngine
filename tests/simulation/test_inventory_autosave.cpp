@@ -2,10 +2,10 @@
 
 #include "core/filesystem/FileSystem.h"
 #include "core/serialization/Serialization.h"
-#include "simulation/inventory/InventoryContainer.h"
-#include "simulation/inventory/ItemRegistry.h"
-#include "simulation/save/AutoSaveManager.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/inventory/InventoryContainer.h"
+#include "world/inventory/ItemRegistry.h"
+#include "world/save/AutoSaveManager.h"
+#include "world/world/SimulationWorld.h"
 
 #include <filesystem>
 

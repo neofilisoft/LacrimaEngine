@@ -3,7 +3,7 @@
 
 #include "core/platform/Types.h"
 #include "runtime/Entity.h"
-#include "simulation/interaction/InteractionQueue.h"
+#include "world/interaction/InteractionQueue.h"
 #include "../needs/NeedsComponent.h"
 
 #include <array>

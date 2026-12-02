@@ -1,6 +1,6 @@
 // Copyright Neofilisoft. All Rights Reserved.
 #include "editor/core/EditorContext.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/world/SimulationWorld.h"
 #include "core/logging/Logger.h"
 
 namespace lacrima::editor

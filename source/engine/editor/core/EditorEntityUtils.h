@@ -2,14 +2,14 @@
 #pragma once
 
 #include "editor/core/EditorContext.h"
-#include "simulation/world/SimulationWorld.h"
-#include "simulation/spatial/NameComponent.h"
-#include "simulation/spatial/TransformComponent.h"
-#include "simulation/animation/VisualComponent.h"
-#include "simulation/sprite/Sprite2DComponent.h"
-#include "simulation/navigation/NavAgentComponent.h"
-#include "simulation/spatial/SpringArmComponent.h"
-#include "simulation/spatial/LODComponent.h"
+#include "world/world/SimulationWorld.h"
+#include "world/spatial/NameComponent.h"
+#include "world/spatial/TransformComponent.h"
+#include "world/animation/VisualComponent.h"
+#include "world/sprite/Sprite2DComponent.h"
+#include "world/navigation/NavAgentComponent.h"
+#include "world/spatial/SpringArmComponent.h"
+#include "world/spatial/LODComponent.h"
 
 #include <memory>
 #include <optional>

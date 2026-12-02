@@ -71,7 +71,7 @@ add_subdirectory(source/engine/ui)
 add_subdirectory(source/engine/runtime)
 add_subdirectory(source/engine/scripting)
 if(LACRIMA_BUILD_SIMULATION)
-    add_subdirectory(source/engine/simulation)
+    add_subdirectory(source/engine/world)
 endif()
 
 if(LACRIMA_BUILD_EDITOR AND LACRIMA_BUILD_SIMULATION)

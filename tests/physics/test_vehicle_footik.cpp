@@ -12,10 +12,10 @@
 #include <physics/PhysicsEngine.h>
 #include <physics/IPhysicsSystem.h>
 #include <physics/IVehicleController.h>
-#include "simulation/animation/FootIKSystem.h"
-#include "simulation/animation/FootIKComponent.h"
-#include "simulation/animation/SkeletalMeshComponent.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/animation/FootIKSystem.h"
+#include "world/animation/FootIKComponent.h"
+#include "world/animation/SkeletalMeshComponent.h"
+#include "world/world/SimulationWorld.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>

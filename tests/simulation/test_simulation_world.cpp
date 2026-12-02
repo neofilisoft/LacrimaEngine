@@ -1,5 +1,5 @@
 #include "../core/TestFramework.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/world/SimulationWorld.h"
 
 void DT_TEST_FUNC_SimulationWorld_Dummy()
 {

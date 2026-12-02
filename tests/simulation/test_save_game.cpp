@@ -1,11 +1,11 @@
 #include "TestFramework.h"
-#include "simulation/save/SaveGameManager.h"
-#include "simulation/save/SaveGameTypes.h"
-#include "simulation/world/SimulationWorld.h"
-#include "simulation/grid/LotGridComponent.h"
-#include "simulation/grid/LotGridSystem.h"
-#include "simulation/interaction/RoutingSlotComponent.h"
-#include "simulation/spatial/TransformComponent.h"
+#include "world/save/SaveGameManager.h"
+#include "world/save/SaveGameTypes.h"
+#include "world/world/SimulationWorld.h"
+#include "world/grid/LotGridComponent.h"
+#include "world/grid/LotGridSystem.h"
+#include "world/interaction/RoutingSlotComponent.h"
+#include "world/spatial/TransformComponent.h"
 
 #include <filesystem>
 #include <fstream>

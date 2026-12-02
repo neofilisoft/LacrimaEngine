@@ -1,8 +1,8 @@
 #include "TestFramework.h"
 
 #include "core/serialization/Serialization.h"
-#include "simulation/customization/EquipmentSystem.h"
-#include "simulation/inventory/ItemRegistry.h"
+#include "world/customization/EquipmentSystem.h"
+#include "world/inventory/ItemRegistry.h"
 
 using namespace lacrima;
 

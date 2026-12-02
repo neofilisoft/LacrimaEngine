@@ -1,8 +1,8 @@
 #include "TestFramework.h"
-#include "simulation/spatial/SpatialSystem.h"
-#include "simulation/spatial/TransformComponent.h"
-#include "simulation/spatial/InteractableComponent.h"
-#include "simulation/spatial/SpatialHashGrid.h"
+#include "world/spatial/SpatialSystem.h"
+#include "world/spatial/TransformComponent.h"
+#include "world/spatial/InteractableComponent.h"
+#include "world/spatial/SpatialHashGrid.h"
 #include "runtime/EntityAllocator.h"
 
 namespace

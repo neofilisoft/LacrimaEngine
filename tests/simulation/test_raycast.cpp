@@ -1,5 +1,5 @@
 #include "TestFramework.h"
-#include "simulation/raycast/GridRaycastScene.h"
+#include "world/raycast/GridRaycastScene.h"
 
 using namespace lacrima;
 using namespace lacrima::sim;

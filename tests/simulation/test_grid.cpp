@@ -1,10 +1,10 @@
 #include "TestFramework.h"
-#include "simulation/grid/IsometricCoord.h"
-#include "simulation/grid/LotGridComponent.h"
-#include "simulation/grid/LotGridSystem.h"
-#include "simulation/grid/GridPathfinder.h"
-#include "simulation/sprite/IsometricDepthSorter.h"
-#include "simulation/interaction/RoutingSlotComponent.h"
+#include "world/grid/IsometricCoord.h"
+#include "world/grid/LotGridComponent.h"
+#include "world/grid/LotGridSystem.h"
+#include "world/grid/GridPathfinder.h"
+#include "world/sprite/IsometricDepthSorter.h"
+#include "world/interaction/RoutingSlotComponent.h"
 
 using namespace lacrima;
 using namespace lacrima::sim;

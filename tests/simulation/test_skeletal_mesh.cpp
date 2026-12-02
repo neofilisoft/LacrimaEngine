@@ -9,14 +9,14 @@
 //   5. CrossFader transition from one clip to another
 
 #include "TestFramework.h"
-#include "simulation/animation/Bone.h"
-#include "simulation/animation/Skeleton.h"
-#include "simulation/animation/AnimationClip.h"
-#include "simulation/animation/AnimationPose.h"
-#include "simulation/animation/AnimBlender.h"
-#include "simulation/animation/SkeletalMeshComponent.h"
-#include "simulation/animation/SkeletalAnimationSystem.h"
-#include "simulation/animation/ControlRig.h"
+#include "world/animation/Bone.h"
+#include "world/animation/Skeleton.h"
+#include "world/animation/AnimationClip.h"
+#include "world/animation/AnimationPose.h"
+#include "world/animation/AnimBlender.h"
+#include "world/animation/SkeletalMeshComponent.h"
+#include "world/animation/SkeletalAnimationSystem.h"
+#include "world/animation/ControlRig.h"
 #include "core/containers/ComponentArray.h"
 #include "runtime/Entity.h"
 #include <cmath>

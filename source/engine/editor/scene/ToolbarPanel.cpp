@@ -16,140 +16,149 @@ namespace lacrima::editor
                                | ImGuiWindowFlags_NoScrollWithMouse
                                | ImGuiWindowFlags_NoTitleBar;
 
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,    ImVec2(0.0f, 2.0f));
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemInnerSpacing, ImVec2(0.0f, 0.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f);
 
         if (ImGui::Begin(Title().c_str(), &m_isOpen, flags))
         {
-            float size = ImGui::GetWindowHeight() - 4.0f;
+            const EditorMode mode      = ctx.Mode();
+            const bool       isEditing = (mode == EditorMode::Edit);
+            const bool       isPlaying = (mode == EditorMode::Play);
+            const bool       isPaused  = (mode == EditorMode::Paused || mode == EditorMode::Stepping);
+            const bool       inPIE     = !isEditing;
 
-            EditorMode mode      = ctx.Mode();
-            bool       isEditing = (mode == EditorMode::Edit);
-            bool       isPlaying = (mode == EditorMode::Play);
-            bool       isPaused  = (mode == EditorMode::Paused || mode == EditorMode::Stepping);
+            // ---- File / History buttons (disabled during PIE) ----
+            if (inPIE) ImGui::BeginDisabled();
+            if (ImGui::Button("Save"))
+                ctx.RequestSaveScene();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Save Scene (Ctrl+S)");
 
-            // --- Centering: Play + Pause + Step + Stop = 4 buttons ---
-            float totalWidth = (size * 4.0f) + (ImGui::GetStyle().ItemSpacing.x * 3.0f);
-            ImGui::SetCursorPosX((ImGui::GetWindowContentRegionMax().x * 0.5f) - (totalWidth * 0.5f));
+            ImGui::SameLine(0, 4);
+            if (!ctx.CanUndo()) ImGui::BeginDisabled();
+            if (ImGui::Button("Undo")) ctx.Undo();
+            if (!ctx.CanUndo()) ImGui::EndDisabled();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Undo (Ctrl+Z)");
 
-            // ---- Play button (green when active) ----
-            ImVec4 playColor = isPlaying
-                ? ImVec4(0.20f, 0.85f, 0.30f, 1.0f)   // bright green = playing
-                : ImVec4(0.55f, 0.85f, 0.55f, 1.0f);  // dim green = idle
+            ImGui::SameLine(0, 4);
+            if (!ctx.CanRedo()) ImGui::BeginDisabled();
+            if (ImGui::Button("Redo")) ctx.Redo();
+            if (!ctx.CanRedo()) ImGui::EndDisabled();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Redo (Ctrl+Y)");
+            if (inPIE) ImGui::EndDisabled();
 
-            ImGui::PushStyleColor(ImGuiCol_Text, playColor);
-            if (ImGui::Button("##PIEPlay", ImVec2(size, size)))
+            ImGui::SameLine(0, 12);
+            ImGui::TextDisabled("|");
+            ImGui::SameLine(0, 12);
+
+            // ---- Transform Tool buttons (Select / Move / Rotate / Scale / Snap) ----
+            if (inPIE) ImGui::BeginDisabled();
+            auto toolBtn = [&](const char* label, GizmoMode gm, const char* tip)
             {
-                // From Edit -> clone world and Play.
-                // From Paused/Stepping -> resume Play.
+                const bool active = (ctx.GetGizmoMode() == gm);
+                if (active)
+                {
+                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.27f, 0.34f, 1.0f));
+                    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.35f, 0.44f, 1.0f));
+                }
+                if (ImGui::Button(label))
+                    ctx.SetGizmoMode(gm);
+                if (active) ImGui::PopStyleColor(2);
+                if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tip);
+                ImGui::SameLine(0, 3);
+            };
+
+            toolBtn("Select", GizmoMode::Select,    "Select (Q)");
+            toolBtn("Move",   GizmoMode::Translate, "Move (W)");
+            toolBtn("Rotate", GizmoMode::Rotate,    "Rotate (E)");
+            toolBtn("Scale",  GizmoMode::Scale,     "Scale (R)");
+
+            const bool snapOn = ctx.IsSnapEnabled();
+            if (snapOn)
+            {
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.27f, 0.34f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.35f, 0.44f, 1.0f));
+            }
+            if (ImGui::Button("Snap"))
+                ctx.ToggleSnap();
+            if (snapOn) ImGui::PopStyleColor(2);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Toggle Grid Snap (or hold Ctrl)");
+            if (inPIE) ImGui::EndDisabled();
+
+            ImGui::SameLine(0, 12);
+            ImGui::TextDisabled("|");
+            ImGui::SameLine(0, 12);
+
+            // ---- PIE Controls (Play / Pause / Step / Stop) ----
+            if (isPlaying)
+            {
+                ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(1.00f, 0.60f, 0.24f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.00f, 0.68f, 0.35f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_Text,          ImVec4(0.09f, 0.07f, 0.04f, 1.0f));
+            }
+            if (isPlaying) ImGui::BeginDisabled();
+            if (ImGui::Button("> Play"))
                 ctx.PIEPlay();
-            }
-            ImGui::PopStyleColor();
+            if (isPlaying) ImGui::EndDisabled();
+            if (isPlaying) ImGui::PopStyleColor(3);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(isEditing ? "Play in Editor" : "Resume PIE");
 
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip(isEditing ? "Play  (clones editor world)" : "Resume");
-
-            // Draw icon text centered inside button manually via window draw list
+            ImGui::SameLine(0, 4);
+            if (!inPIE) ImGui::BeginDisabled();
+            if (isPaused)
             {
-                ImVec2 bMin = ImGui::GetItemRectMin();
-                ImVec2 bMax = ImGui::GetItemRectMax();
-                ImVec2 center = ImVec2((bMin.x + bMax.x) * 0.5f - 4.0f, (bMin.y + bMax.y) * 0.5f - 7.0f);
-                ImGui::GetWindowDrawList()->AddText(center, isPlaying
-                    ? IM_COL32(60, 220, 80, 255)
-                    : IM_COL32(140, 200, 140, 255), ">");
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.65f, 0.15f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_Text,   ImVec4(0.10f, 0.08f, 0.03f, 1.0f));
             }
-
-            ImGui::SameLine();
-
-            // ---- Pause button (yellow when paused) ----
-            ImVec4 pauseColor = isPaused
-                ? ImVec4(1.0f, 0.85f, 0.20f, 1.0f)
-                : ImGui::GetStyle().Colors[ImGuiCol_Text];
-
-            ImGui::PushStyleColor(ImGuiCol_Text, pauseColor);
-            if (ImGui::Button("##PIEPause", ImVec2(size, size)))
-            {
+            if (ImGui::Button("|| Pause"))
                 ctx.PIEPause();
-            }
-            ImGui::PopStyleColor();
+            if (isPaused) ImGui::PopStyleColor(2);
+            if (!inPIE) ImGui::EndDisabled();
 
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip(isPaused ? "Resume" : "Pause");
-
-            {
-                ImVec2 bMin = ImGui::GetItemRectMin();
-                ImVec2 bMax = ImGui::GetItemRectMax();
-                ImVec2 center = ImVec2((bMin.x + bMax.x) * 0.5f - 4.0f, (bMin.y + bMax.y) * 0.5f - 7.0f);
-                ImGui::GetWindowDrawList()->AddText(center, isPaused
-                    ? IM_COL32(255, 220, 50, 255)
-                    : IM_COL32(180, 180, 180, 255), "||");
-            }
-
-            ImGui::SameLine();
-
-            // ---- Step button (single-frame advance; only active when paused) ----
-            bool canStep = isPaused || isEditing;
+            ImGui::SameLine(0, 4);
+            const bool canStep = isPaused || isEditing;
             if (!canStep) ImGui::BeginDisabled();
-
-            if (ImGui::Button("##PIEStep", ImVec2(size, size)))
-            {
+            if (ImGui::Button("|> Step"))
                 ctx.PIEStep();
-            }
-
             if (!canStep) ImGui::EndDisabled();
 
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Step 1 Frame (1/60 s)");
-
-            {
-                ImVec2 bMin = ImGui::GetItemRectMin();
-                ImVec2 bMax = ImGui::GetItemRectMax();
-                ImVec2 center = ImVec2((bMin.x + bMax.x) * 0.5f - 5.0f, (bMin.y + bMax.y) * 0.5f - 7.0f);
-                ImGui::GetWindowDrawList()->AddText(center, canStep
-                    ? IM_COL32(200, 220, 255, 255)
-                    : IM_COL32(100, 100, 100, 255), "|>");
-            }
-
-            ImGui::SameLine();
-
-            // ---- Stop button (red; disabled in Edit mode) ----
+            ImGui::SameLine(0, 4);
             if (isEditing) ImGui::BeginDisabled();
-
-            ImVec4 stopColor = !isEditing
-                ? ImVec4(0.90f, 0.25f, 0.25f, 1.0f)
-                : ImGui::GetStyle().Colors[ImGuiCol_TextDisabled];
-
-            ImGui::PushStyleColor(ImGuiCol_Text, stopColor);
-            if (ImGui::Button("##PIEStop", ImVec2(size, size)))
-            {
+            if (ImGui::Button("[] Stop"))
                 ctx.PIEStop();
-            }
-            ImGui::PopStyleColor();
-
             if (isEditing) ImGui::EndDisabled();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Stop PIE (Esc)");
 
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Stop  (destroys runtime world, restores editor scene)");
+            // ---- Right-aligned FPS + Mode Badge ----
+            const float fps = ImGui::GetIO().Framerate;
+            const char* badgeText = isEditing ? "EDIT" : (isPaused ? "PAUSED" : "PLAY");
+            char fpsBuf[32];
+            std::snprintf(fpsBuf, sizeof(fpsBuf), "%.0f fps", fps);
 
+            const float badgeW = ImGui::CalcTextSize(badgeText).x + 20.0f;
+            const float fpsW   = ImGui::CalcTextSize(fpsBuf).x + 12.0f;
+            const float rightX = ImGui::GetWindowWidth() - badgeW - fpsW - 12.0f;
+            if (rightX > ImGui::GetCursorPosX())
+                ImGui::SameLine(rightX);
+            else
+                ImGui::SameLine();
+
+            ImGui::TextDisabled("%s", fpsBuf);
+            ImGui::SameLine(0, 8);
+
+            if (inPIE)
             {
-                ImVec2 bMin = ImGui::GetItemRectMin();
-                ImVec2 bMax = ImGui::GetItemRectMax();
-                ImVec2 center = ImVec2((bMin.x + bMax.x) * 0.5f - 4.0f, (bMin.y + bMax.y) * 0.5f - 7.0f);
-                ImGui::GetWindowDrawList()->AddText(center, !isEditing
-                    ? IM_COL32(230, 60, 60, 255)
-                    : IM_COL32(100, 100, 100, 255), "[]");
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.00f, 0.60f, 0.24f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_Text,   ImVec4(0.09f, 0.07f, 0.04f, 1.0f));
             }
-
-            // --- PIE mode indicator label (right side) ---
-            const char* modeLabel = isEditing  ? "Edit"
-                                  : isPlaying  ? "Playing..."
-                                  : isPaused   ? "Paused"
-                                               : "";
-            ImGui::SameLine(0, 20);
-            ImGui::TextDisabled("%s", modeLabel);
+            else
+            {
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.17f, 0.22f, 1.0f));
+            }
+            ImGui::SmallButton(badgeText);
+            ImGui::PopStyleColor(inPIE ? 2 : 1);
         }
-        ImGui::End();
 
+        ImGui::End();
         ImGui::PopStyleVar(2);
     }
 }

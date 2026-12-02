@@ -69,6 +69,8 @@ namespace lacrima
             m_customProj = proj;
         }
 
+        void SetSunAngleDegrees(f32 degrees) { m_sunAngleDegrees = degrees; }
+
         // --- IRenderer interface implementation ----------------------------
 
         bool Initialize() override;
@@ -119,6 +121,7 @@ namespace lacrima
         Vec3                           m_customCameraPos{0.0f, 0.0f, 0.0f};
         Mat4                           m_customView = Mat4::Identity();
         Mat4                           m_customProj = Mat4::Identity();
+        f32                            m_sunAngleDegrees = 40.0f;
 
         renderer::VulkanDescriptorPool m_descriptorPool;
         renderer::VulkanBuffer         m_globalUBO;

@@ -1,8 +1,8 @@
 #include "core/platform/Types.h"
 #include "TestFramework.h"
-#include "simulation/world/SimulationWorld.h"
-#include "simulation/navigation/NavAgentComponent.h"
-#include "simulation/spatial/TransformComponent.h"
+#include "world/world/SimulationWorld.h"
+#include "world/navigation/NavAgentComponent.h"
+#include "world/spatial/TransformComponent.h"
 #include "core/math/Math.h"
 
 #include "core/jobs/JobSystem.h"

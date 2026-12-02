@@ -1,5 +1,5 @@
 #include "../../engine/editor/editor.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/world/SimulationWorld.h"
 #include "renderer/VulkanRenderer.h"
 #include "runtime/Application.h"
 #include "../../modules/lifesim/LifeSimModule.h"
@@ -42,9 +42,10 @@ int main(int /*argc*/, char* /*argv*/[])
         // Supply live offscreen texture descriptor set to the editor.
         editor.SetSceneTexture(reinterpret_cast<void*>(renderer.GetOffscreenDescriptorSet()));
 
-        // Sync interactive EditorCamera matrices with renderer UBO.
+        // Sync interactive EditorCamera matrices and sun angle with renderer UBO.
         const auto& cam = editor.Camera();
         renderer.SetCustomCamera(cam.GetPosition(), cam.GetViewMatrix(), cam.GetProjectionMatrix());
+        renderer.SetSunAngleDegrees(editor.Context().SunAngle());
 
         // Construct all editor panels including Viewport.
         {

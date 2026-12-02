@@ -1,6 +1,6 @@
 #include "TestFramework.h"
 
-#include "simulation/interaction/InteractionQueue.h"
+#include "world/interaction/InteractionQueue.h"
 
 using namespace lacrima;
 using namespace lacrima::sim;

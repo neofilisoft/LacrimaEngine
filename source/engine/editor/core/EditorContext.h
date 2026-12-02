@@ -23,6 +23,20 @@ namespace lacrima::editor
         Stepping, // Single-frame advance: advances 1 fixed tick then returns to Paused
     };
 
+    enum class GizmoMode
+    {
+        Select,
+        Translate,
+        Rotate,
+        Scale,
+    };
+
+    enum class EditorTheme
+    {
+        Dark,
+        Light,
+    };
+
     struct EditorCommand
     {
         std::string                  description;
@@ -131,6 +145,26 @@ namespace lacrima::editor
         bool IsViewportFullscreen() const { return m_viewportFullscreen; }
         void ToggleViewportFullscreen() { m_viewportFullscreen = !m_viewportFullscreen; }
 
+        // ----- Viewport, Gizmo, and World Settings -----
+        GizmoMode GetGizmoMode() const { return m_gizmoMode; }
+        void SetGizmoMode(GizmoMode gm) { m_gizmoMode = gm; }
+        bool IsLocalSpace() const { return m_localSpace; }
+        void SetLocalSpace(bool local) { m_localSpace = local; }
+        void ToggleLocalSpace() { m_localSpace = !m_localSpace; }
+        bool IsSnapEnabled() const { return m_snapEnabled; }
+        void SetSnapEnabled(bool snap) { m_snapEnabled = snap; }
+        void ToggleSnap() { m_snapEnabled = !m_snapEnabled; }
+        bool ShowGrid() const { return m_showGrid; }
+        void SetShowGrid(bool show) { m_showGrid = show; }
+        f32 SunAngle() const { return m_sunAngle; }
+        void SetSunAngle(f32 deg) { m_sunAngle = deg; }
+        EditorTheme Theme() const { return m_theme; }
+        void SetTheme(EditorTheme t) { if (m_theme != t) { m_theme = t; m_themeDirty = true; } }
+        bool ConsumeThemeDirty() { bool d = m_themeDirty; m_themeDirty = false; return d; }
+
+        void RequestSaveScene() { m_saveRequested = true; }
+        bool ConsumeSaveSceneRequest() { bool r = m_saveRequested; m_saveRequested = false; return r; }
+
         // ----- Scene state & thread synchronization -----
         std::recursive_mutex& WorldMutex() { return m_worldMutex; }
         const std::string& CurrentScenePath() const { return m_currentScenePath; }
@@ -160,5 +194,13 @@ namespace lacrima::editor
         std::recursive_mutex                     m_worldMutex;
         std::string                              m_currentScenePath;
         bool                                     m_sceneDirty = false;
+        GizmoMode                                m_gizmoMode = GizmoMode::Translate;
+        bool                                     m_localSpace = true;
+        bool                                     m_snapEnabled = true;
+        bool                                     m_showGrid = true;
+        f32                                      m_sunAngle = 40.0f;
+        EditorTheme                              m_theme = EditorTheme::Dark;
+        bool                                     m_themeDirty = true;
+        bool                                     m_saveRequested = false;
     };
 }

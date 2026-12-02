@@ -1,5 +1,5 @@
 #include "TestFramework.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/world/SimulationWorld.h"
 #include "core/serialization/Serialization.h"
 #include "core/asset/AssetManager.h"
 #include "core/filesystem/FileSystem.h"

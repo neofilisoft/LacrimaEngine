@@ -1,8 +1,8 @@
 #include "TestFramework.h"
-#include "simulation/world/SimulationWorld.h"
-#include "simulation/spatial/LODComponent.h"
-#include "simulation/animation/VisualComponent.h"
-#include "simulation/spatial/TransformComponent.h"
+#include "world/world/SimulationWorld.h"
+#include "world/spatial/LODComponent.h"
+#include "world/animation/VisualComponent.h"
+#include "world/spatial/TransformComponent.h"
 #include "runtime/Entity.h"
 
 #include "core/jobs/JobSystem.h"

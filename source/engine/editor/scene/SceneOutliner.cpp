@@ -2,7 +2,7 @@
 #include "editor/scene/SceneOutliner.h"
 #include "editor/core/EditorContext.h"
 #include "editor/core/EditorEntityUtils.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/world/SimulationWorld.h"
 
 #include <imgui.h>
 #include <algorithm>
@@ -42,8 +42,10 @@ namespace lacrima::editor
         }
 
         ImGui::SameLine();
-        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::SetNextItemWidth(-95.0f);
         ImGui::InputTextWithHint("##search", "Search entities...", m_searchBuf, sizeof(m_searchBuf));
+        ImGui::SameLine();
+        ImGui::TextDisabled(ctx.IsInPIE() ? "PIE (live)" : "Editor");
         ImGui::Separator();
 
         lacrima::sim::SimulationWorld* world = ctx.World();
@@ -112,8 +114,14 @@ namespace lacrima::editor
             flags |= ImGuiTreeNodeFlags_Selected;
 
         ImGui::PushID(static_cast<int>(entity.index));
+        sim::SimulationWorld* world = ctx.World();
+        sim::TransformComponent* tr = world ? world->GetTransform(entity) : nullptr;
+        const bool isVisible = tr ? tr->visible : true;
+
         std::string displayLabel = label + "##row";
+        if (!isVisible) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.55f, 0.7f));
         ImGui::TreeNodeEx(displayLabel.c_str(), flags);
+        if (!isVisible) ImGui::PopStyleColor();
 
         if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
         {
@@ -122,11 +130,22 @@ namespace lacrima::editor
 
         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
         {
-            if (auto* world = ctx.World())
+            if (tr)
+                ctx.Camera().SetFocalPoint(Vec3(tr->x, tr->y, tr->z));
+        }
+
+        // Right-aligned visibility toggle button
+        if (tr)
+        {
+            const float avail = ImGui::GetContentRegionMax().x;
+            ImGui::SameLine(avail - 26.0f);
+            if (ImGui::SmallButton(isVisible ? "o##vis" : "-##vis"))
             {
-                if (const auto* tr = world->GetTransform(entity))
-                    ctx.Camera().SetFocalPoint(Vec3(tr->x, tr->y, tr->z));
+                tr->visible = !tr->visible;
+                ctx.SetSceneDirty(true);
             }
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip(isVisible ? "Hide entity" : "Show entity");
         }
 
         if (ImGui::BeginPopupContextItem())

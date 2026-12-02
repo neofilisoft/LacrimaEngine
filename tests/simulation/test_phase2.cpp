@@ -4,7 +4,7 @@
 #include "runtime/EventBus.h"
 #include "runtime/GameStateMachine.h"
 #include "runtime/SceneManager.h"
-#include "simulation/sequencer/Sequencer.h"
+#include "world/sequencer/Sequencer.h"
 
 #include <string>
 #include <vector>

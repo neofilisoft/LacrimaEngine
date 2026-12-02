@@ -1,6 +1,6 @@
 // Copyright Neofilisoft. All Rights Reserved.
 #include "LifeSimModule.h"
-#include "simulation/world/SimulationWorld.h"
+#include "world/world/SimulationWorld.h"
 
 namespace lacrima::lifesim
 {

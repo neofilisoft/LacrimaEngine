@@ -1,8 +1,8 @@
 #include "TestFramework.h"
-#include "simulation/animation/AnimationSystem.h"
-#include "simulation/animation/VisualComponent.h"
-#include "simulation/sprite/SpriteAnimation.h"
-#include "simulation/sprite/SpriteAnimationSystem.h"
+#include "world/animation/AnimationSystem.h"
+#include "world/animation/VisualComponent.h"
+#include "world/sprite/SpriteAnimation.h"
+#include "world/sprite/SpriteAnimationSystem.h"
 #include "core/containers/ComponentArray.h"
 #include "runtime/Entity.h"
 

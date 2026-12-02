@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 
 #include "editor/core/EditorPanel.h"
-#include "simulation/spatial/TransformComponent.h"
+#include "world/spatial/TransformComponent.h"
 
 namespace lacrima::editor
 {

@@ -1,5 +1,5 @@
 #include "TestFramework.h"
-#include "simulation/action/HitboxManager.h"
+#include "world/action/HitboxManager.h"
 #include "core/string/StringID.h"
 
 using namespace lacrima;
